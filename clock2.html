@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Расчет занятий преподавателя</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            margin: 20px; 
+            background-color: #f5f5f5; 
+        }
+        .controls { 
+            background: white; 
+            padding: 15px; 
+            border-radius: 8px; 
+            margin-bottom: 20px; 
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1); 
+        }
+        .control-group { 
+            display: inline-block;
+            margin-right: 20px; 
+            margin-bottom: 0;
+            vertical-align: top;
+        }
+        .control-group label { 
+            display: inline-block; 
+            width: 12x; 
+            font-weight: bold; 
+        }
+        select, input { 
+            padding: 8px 12px; 
+            margin-right: 10px; 
+            border: 1px solid #ddd; 
+            border-radius: 4px; 
+        }
+        button { 
+            padding: 8px 16px; 
+            background: #003d2c; 
+            color: white; 
+            cursor: pointer; 
+            border: none; 
+            border-radius: 4px;
+            margin-right: 10px;
+        }
+        button:hover { 
+            background: #01553d; 
+        }
+        .print-button { 
+            background: #27ae60; 
+        }
+        .print-button:hover { 
+            background: #2ecc71; 
+        }
+        .export-all-button {
+            background: #2980b9;
+        }
+        .export-all-button:hover {
+            background: #3498db;
+        }
+        
+        .columns-control { 
+            background: white; 
+            padding: 15px; 
+            border-radius: 8px; 
+            margin-bottom: 20px; 
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .subject-checkbox-group {
+            margin-bottom: 15px;
+            padding: 10px;
+            border: 1px solid #e0e0e0;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .subject-title {
+            font-weight: bold;
+            margin-bottom: 0;
+            margin-right: 15px;
+            color: #2c3e50;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .groups-container {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+        }        
+        .group-checkbox {
+            display: inline-block;
+            margin-right: 15px;
+            margin-bottom: 5px;
+        }
+        .group-checkbox label {
+            font-size: 13px;
+            cursor: pointer;
+        }
+        
+        .schedule-table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            background-color: white; 
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1); 
+            margin-bottom: 30px; 
+            border: 2px solid #003d2c;
+            table-layout: fixed;
+        }
+        .schedule-table th {
+            background-color: #0f8328; 
+            color: white;
+            padding: 8px 4px;
+            text-align: center;
+            font-weight: bold;
+            font-family: Arial, sans-serif;
+            border: 1px solid #005a3c;
+        }
+        .schedule-table td { 
+            padding: 6px 4px; 
+            border: 1px solid #bdc3c7; 
+            vertical-align: top; 
+            height: 20px; 
+            text-align: center;
+        }
+        .empty-cell { 
+            color: #95a5a6; 
+            text-align: center; 
+            vertical-align: middle; 
+            font-style: italic; 
+        }
+        
+        h1 { 
+            color: #2c3e50; 
+            text-align: center; 
+            margin-bottom: 20px; 
+        }
+        
+        .subject-header {
+            background-color: #028d47 !important;
+            font-size: 14px;
+            padding: 10px 4px;
+            border: 2px solid #00130d !important;
+            width: auto !important;
+        }
+        .group-header {
+            background-color: #028d47 !important;
+            font-size: 12px;
+            line-height: 1.3;
+            border: 1px solid #00130d !important;
+        }
+        .hours-header {
+            background-color: #028d47 !important;
+            font-size: 11px;
+            font-weight: bold;
+            border: 1px solid #00130d !important;
+        }
+        .group-main {
+            display: block;
+            font-weight: bold;
+        }
+        .group-sub {
+            display: block;
+            font-size: 11px;
+            margin-top: 2px;
+        }
+        .date-cell {
+            white-space: nowrap;
+            text-align: center;
+            font-size: 13px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .no-data {
+            text-align: center; 
+            padding: 30px; 
+            color: #7f8c8d; 
+            font-style: italic;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .error {
+            color: #e74c3c;
+            margin-top: 15px;
+            padding: 10px;
+            background-color: #fadbd8;
+            border-radius: 4px;
+        }
+        
+        .select-all-container {
+            margin-bottom: 15px;
+            padding: 10px;
+            background-color: #e8f5e8;
+            border-radius: 5px;
+            border: 1px solid #27ae60;
+            display: flex;
+            align-items: center;
+        }
+        
+        .select-all-container label {
+            font-weight: bold;
+            margin-left: 8px;
+            color: #2c3e50;
+            cursor: pointer;
+        }
+        
+        .select-all-checkbox {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+        
+        .teacher-header {
+            display: none;
+        }
+        
+        .total-hours-info {
+            background-color: #1a7c2b !important;
+            font-size: 9px;
+            font-weight: normal;
+            border: 1px solid #0a6b21 !important;
+            line-height: 1.2;
+            padding: 2px;
+        }
+        
+        /* Стили для таблицы отчета по всем преподавателям */
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            font-size: 12px;
+        }
+        
+        .report-table th {
+            background-color: #34495e;
+            color: white;
+            padding: 8px 4px;
+            text-align: center;
+            border: 1px solid #2c3e50;
+            font-weight: bold;
+        }
+        
+        .report-table td {
+            padding: 6px 4px;
+            border: 1px solid #bdc3c7;
+            text-align: center;
+            vertical-align: middle;
+        }
+        
+        .report-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        .report-table tr:hover {
+            background-color: #ecf0f1;
+        }
+        
+        .teacher-name-cell {
+            font-weight: bold;
+            background-color: #ecf0f1;
+            text-align: left;
+            padding-left: 10px;
+        }
+        
+        .subject-cell {
+            text-align: left;
+            padding-left: 20px;
+        }
+        
+        .plan-cell {
+            background-color: #e8f4fd;
+            font-weight: bold;
+        }
+        
+        .fact-cell {
+            background-color: #fff3cd;
+        }
+        
+        .consult-cell {
+            background-color: #d4edda;
+        }
+        
+        .status-0 { background-color: #d4edda; } /* Проведено */
+        .status-1 { background-color: #fff3cd; } /* Замена */
+        .status-2 { background-color: #f8d7da; } /* Отменено */
+        .status-3 { background-color: #cce5ff; } /* Консультация */
+        
+        .status-positive {
+            background-color: #d4edda !important; /* Зеленый для положительной разницы */
+            color: #155724;
+            font-weight: bold;
+        }
+
+        .status-negative {
+            background-color: #f8d7da !important; /* Красный для отрицательной разницы */
+            color: #721c24;
+            font-weight: bold;
+        }
+
+        .status-neutral {
+            background-color: #e2e3e5 !important; /* Серый для нулевой разницы */
+            color: #383d41;
+            font-weight: bold;
+        }
+
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            .schedule-table, .schedule-table *,
+            .teacher-header, .teacher-header *,
+            .report-table, .report-table * {
+                visibility: visible;
+            }
+            .schedule-table, .report-table {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                box-shadow: none;
+                border: 2px solid #000 !important;
+            }
+            .schedule-table th, .schedule-table td,
+            .report-table th, .report-table td {
+                border: 1px solid #000 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            
+            /* Скрываем пустой заголовок преподавателя */
+            .teacher-header:empty {
+                display: none !important;
+            }
+            
+            /* Показываем непустой заголовок преподавателя */
+            .teacher-header:not(:empty) {
+                display: block !important;
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                text-align: center;
+                font-size: 16px;
+                font-weight: bold;
+                padding: 10px 0;
+                color: #000;
+                border-bottom: 2px solid #000;
+                background-color: white;
+            }
+            
+            .controls, 
+            #columnsControl,
+            #error,
+            h1 {
+                display: none !important;
+            }
+            .total-hours-info {
+                font-size: 8px;
+            }
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #3498db;
+            font-size: 16px;
+        }
+        
+        /* Новые стили для скрытия элементов в общем отчете */
+        .hide-in-report {
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="hide-in-report">Расчет занятий преподавателя</h1>
+        
+        <div class="controls no-print hide-in-report">
+            <div class="control-group">
+                <label for="teacher">Преподаватель:</label>
+                <select id="teacher">
+                    <option value="">Выберите преподавателя</option>
+                    <option value="Аболецкая Л.В.">Аболецкая Л.В.</option>
+                    <option value="Андреев В.А.">Андреев В.А.</option>
+                    <option value="Андреев Д.В.">Андреев Д.В.</option>
+                    <option value="Антонов А.А.">Антонов А.А.</option>
+                    <option value="Ахмадиева С.А.">Ахмадиева С.А.</option>
+                    <option value="Багнюк В.Е.">Багнюк В.В.</option>
+                    <option value="Баженова Т.С.">Баженова Т.С.</option>
+                    <option value="Балдин А.В.">Балдин А.В.</option>
+                    <option value="Балдина В.Е.">Балдина В.Е.</option>
+                    <option value="Балдина Л.С.">Балдина Л.С.</option>
+                    <option value="Берковиц А.В.">Берковиц А.В.</option>
+                    <option value="Бирюкова Т.Н.">Бирюкова Т.Н.</option>
+                    <option value="Бондарева А.В.">Бондарева А.В.</option>
+                    <option value="Буров В.А.">Буров В.А.</option>
+                    <option value="Бурова Т.Е.">Бурова Т.Е.</option>
+                    <option value="Бурмистрова М.В.">Бурмистрова М.В.</option>
+                    <option value="Бурмистрова Р.Д.">Бурмистрова Р.Д.</option>
+                    <option value="Вакулин А.И.">Вакулин А.И.</option>
+                    <option value="Варфоломеева Н.М.">Варфоломеева Н.М.</option>
+                    <option value="Васильев А.В.">Васильев А.В.</option>
+                    <option value="Васильев С.Ю.">Васильев С.Ю.</option>
+                    <option value="Васильева К.В.">Васильева К.В.</option>
+                    <option value="Васильева Н.А.">Васильева Н.А.</option>
+                    <option value="Вдовина В.Н.">Вдовина В.Н.</option>
+                    <option value="Веснин Е.Ю.">Веснин Е.Ю.</option>
+                    <option value="Вимберг С.В.">Вимберг С.В.</option>
+                    <option value="Воробьев К.В.">Воробьев К.В.</option>
+                    <option value="Воронцов А.Н.">Воронцов А.Н.</option>
+                    <option value="Втюрин Р.Л.">Втюрин Р.Л.</option>
+                    <option value="Гарипов Б.И.">Гарипов Б.И.</option>
+                    <option value="Гарифуллина И.А.">Гарифуллина И.А.</option>
+                    <option value="Герчикова И.Г.">Герчикова И.Г.</option>
+                    <option value="Глушко Е.И.">Глушко Е.И.</option>
+                    <option value="Голованков Д.В.">Голованков Д.В.</option>
+                    <option value="Голубенко Н.О.">Голубенко Н.О.</option>
+                    <option value="Голубев Д.М.">Голубев Д.М.</option>
+                    <option value="Голощапова О.В.">Голощапова О.В.</option>
+                    <option value="Горбанева Ю.С.">Горбанева Ю.С.</option>
+                    <option value="Григорьева Н.Г.">Григорьева Н.Г.</option>
+                    <option value="Гроза М.М.">Гроза М.М.</option>
+                    <option value="Груничев В.В.">Груничев В.В.</option>
+                    <option value="Гусарова М.Н.">Гусарова М.Н.</option>
+                    <option value="Давыдов С.Н.">Давыдов С.Н.</option>
+                    <option value="Данилова О.С.">Данилова О.С.</option>
+                    <option value="Девятко Н.С.">Девятко Н.С.</option>
+                    <option value="Дегтерева С.В.">Дегтерева С.В.</option>
+                    <option value="Дементьев В.С.">Дементьев В.С.</option>
+                    <option value="Евстигнеев А.Б.">Евстигнеев А.Б.</option>
+                    <option value="Егорова К.А.">Егорова К.А.</option>
+                    <option value="Ежов Е.И.">Ежов Е.И.</option>
+                    <option value="Ерахова Е.В.">Ерахова Е.В.</option>
+                    <option value="Ефимова Н.Е.">Ефимова Н.Е.</option>
+                    <option value="Жукова А.М.">Жукова А.М.</option>
+                    <option value="Журавлева О.А.">Журавлева О.А.</option>
+                    <option value="Зернова Е.Н.">Зернова Е.Н.</option>
+                    <option value="Зернов Н.С.">Зернов Н.С.</option>
+                    <option value="Золотарев И.В.">Золотарев И.В.</option>
+                    <option value="Зубарев А.А.">Зубарев А.А.</option>
+                    <option value="Зыблев В.А.">Зыблев В.А.</option>  
+                    <option value="Иванова А.А.">Иванова А.А.</option>
+                    <option value="Иванова Д.В.">Иванова Д.В.</option>
+                    <option value="Иванова И.И.">Иванова И.И.</option>
+                    <option value="Ивашкова Н.А.">Ивашкова Н.А.</option>
+                    <option value="Игнатьев Е.А.">Игнатьев Е.А.</option>
+                    <option value="Ильин Ю.П.">Ильин Ю.П.</option>
+                    <option value="Казаков Д.Н.">Казаков Д.Н.</option>
+                    <option value="Казакова М.Н.">Казакова М.Н.</option>
+                    <option value="Кобахидзе Н.П.">Кобахидзе Н.П.</option>
+                    <option value="Коверина Н.М.">Коверина Н.М.</option>
+                    <option value="Кожевникова В.С.">Кожевникова В.С.</option>
+                    <option value="Коннова А.Е.">Коннова А.Е.</option>
+                    <option value="Корнеева Т.А.">Корнеева Т.А.</option>
+                    <option value="Коровкина Н.М.">Коровкина Н.М.</option>
+                    <option value="Коротышева Л.Б.">Коротышева Л.Б.</option>
+                    <option value="Костин Ю.Н.">Костин Ю.Н.</option>
+                    <option value="Кротова Л.А.">Кротова Л.А.</option>
+                    <option value="Круглов А.А">Круглов А.А</option>
+                    <option value="Кудайбергенова М.И.">Кудайбергенова М.И.</option>
+                    <option value="Кудинов В.В.">Кудинов В.В.</option>
+                    <option value="Кудрявцева Е.В.">Кудрявцева Е.В.</option>
+                    <option value="Кузьмичев В.В.">Кузьмичев В.В.</option>
+                    <option value="Куликов И.А.">Куликов И.А.</option>
+                    <option value="Курылева А.А.">Курылева А.А.</option>
+                    <option value="Кухаренкова Н.А.">Кухаренкова Н.А.</option>
+                    <option value="Кузнецов К.С.">Кузнецов К.С.</option>
+                    <option value="Кузнецова Л.И.">Кузнецова Л.И.</option>
+                    <option value="Кучеренко Н.Л.">Кучеренко Н.Л.</option>
+                    <option value="Кялина Е.М.">Кялина Е.М.</option>
+                    <option value="Лаврентьева О.Г.">Лаврентьева О.Г.</option>
+                    <option value="Лапсарь О.В.">Лапсарь О.В.</option>
+                    <option value="Лапырин А.М.">Лапырин А.М.</option>
+                    <option value="Левченко А.В.">Левченко А.В.</option>
+                    <option value="Леликов А.В.">Леликов А.В.</option>
+                    <option value="Леленкова Е.Н.">Леленкова Е.Н.</option>
+                    <option value="Линева Е.В.">Линева Е.В.</option>
+                    <option value="Луганская О.А.">Луганская О.А.</option>
+                    <option value="Лужковский А.В.">Лужковский А.В.</option>
+                    <option value="Любицкая Е.К.">Любицкая Е.К.</option>
+                    <option value="Лявданская Е.В.">Лявданская Е.В.</option>
+                    <option value="Мадаев Р.А.">Мадаев Р.А.</option>
+                    <option value="Маковецкая-Абрамова О.В.">Маковецкая0Абрамова О.В.</option>
+                    <option value="Малькова Е.Т.">Малькова Е.Т.</option>
+                    <option value="Маркова О.Н.">Маркова О.Н.</option>
+                    <option value="Марценкевич Н.Н.">Марценкевич Н.Н.</option>
+                    <option value="Маслакова С.В.">Маслакова С.В.</option>
+                    <option value="Матвеева О.И.">Матвеева О.И.</option>
+                    <option value="Матвеева С.П.">Матвеева С.П.</option>
+                    <option value="Матвеева Ю.А.">Матвеева Ю.А.</option>
+                    <option value="Медведева Е.Е.">Медведева Е.Е.</option>
+                    <option value="Меньшиков И.Г.">Меньшиков И.Г.</option>
+                    <option value="Михайловская В.В.">Михайловская В.В.</option>
+                    <option value="Молькова Л.Ю.">Молькова Л.Ю.</option>
+                    <option value="Моторина Е.Л.">Моторина Е.Л.</option>
+                    <option value="Мойсеня А.И.">Мойсеня А.И.</option>
+                    <option value="Мукбиль Мансур Хассан Мухаммад">Мукбиль Мансур Хассан Мухаммад</option>
+                    <option value="Муравьева Ю.А.">Муравьева Ю.А.</option>
+                    <option value="Назаров Д.А.">Назаров Д.А.</option>
+                    <option value="Назаров С.Ю.">Назаров С.Ю.</option>
+                    <option value="Нестеренок В.В.">Нестеренок В.В.</option>
+                    <option value="Никитина Е.С.">Никитина Е.С.</option>
+                    <option value="Никольский В.В.">Никольский В.В.</option>
+                    <option value="Новрузов Р.И.">Новрузов Р.И.</option>
+                    <option value="Нургалиева Е.А.">Нургалиева Е.А.</option>
+                    <option value="Окунева Ж.А.">Окунева Ж.А.</option>
+                    <option value="Ольнев А.А.">Ольнев А.А.</option>
+                    <option value="Осипова А.С.">Осипова А.С.</option>
+                    <option value="Павлова Е.Г.">Павлова Е.Г.</option>
+                    <option value="Панченко М.С.">Панченко М.С.</option>
+                    <option value="Панченко Я.А.">Панченко Я.А.</option>
+                    <option value="Петрова С.Н.">Петрова С.Н.</option>
+                    <option value="Печковский А.В.">Печковский А.В.</option>
+                    <option value="Пискаев Д.Е.">Пискаев Д.Е.</option>
+                    <option value="Пиштокова Т.Р.">Пиштокова Т.Р.</option>
+                    <option value="Поединок О.В.">Поединок О.В.</option>
+                    <option value="Прокофьев А.А.">Прокофьев А.А.</option>
+                    <option value="Пшеницына М.А.">Пшеницына М.А.</option>
+                    <option value="Ревина О.С.">Ревина О.С.</option>
+                    <option value="Родимов Н.В.">Родимов Н.В.</option>
+                    <option value="Родионова И.В.">Родионова И.В.</option>
+                    <option value="Рыжков Е.А.">Рыжков Е.А.</option>
+                    <option value="Рябова В.В.">Рябова В.В.</option>
+                    <option value="Рябова М.Н.">Рябова М.Н.</option>
+                    <option value="Сагалаев Е.В.">Сагалаев Е.В.</option>
+                    <option value="Саитова В.С.">Саитова В.С.</option>
+                    <option value="Савостина Т.В.">Савостина Т.В.</option>
+                    <option value="Сараева С.В.">Сараева С.В.</option>
+                    <option value="Селифонтова А.С.">Селифонтова А.С.</option>
+                    <option value="Симоненко С.И.">Симоненко С.И.</option>
+                    <option value="Слепов В.М.">Слепов В.М.</option>
+                    <option value="Смекалова Ю.В.">Смекалова Ю.В.</option>
+                    <option value="Смирнов А.В.">Смирнов А.В.</option>
+                    <option value="Смирнов А.Н.">Смирнов А.Н.</option>
+                    <option value="Смирнов С.Г.">Смирнов С.Г.</option>
+                    <option value="Смирнова В.В.">Смирнова В.В.</option>
+                    <option value="Смирнова Н.И.">Смирнова Н.И.</option>
+                    <option value="Смолина И.М.">Смолина И.М.</option>
+                    <option value="Соколова О.А.">Соколова О.А.</option>
+                    <option value="Сошникова Е.Н.">Сошникова Е.Н.</option>
+                    <option value="Субботин А.А.">Субботин А.А.</option>
+                    <option value="Сынкова А.Д.">Сынкова А.Д.</option>
+                    <option value="Талалаева Д.А.">Талалаева Д.А.</option>
+                    <option value="Темиргалиев Е.Р.">Темиргалиев Е.Р.</option>
+                    <option value="Трацевская М.В.">Трацевская М.В.</option>
+                    <option value="Трегубова Л.А.">Трегубова Л.А.</option>
+                    <option value="Тузова Д.А.">Тузова Д.А.</option>
+                    <option value="Федотова Г.Н.">Федотова Г.Н.</option>
+                    <option value="Фишман Л.М.">Фишман Л.М.</option>
+                    <option value="Фоминых В.Р">Фоминых В.Р</option>
+                    <option value="Хисамутдинова А.С.">Хисамутдинова А.С.</option>
+                    <option value="Хуснутдинова Е.В.">Хуснутдинова Е.В.</option>
+                    <option value="Цветкова Т.Ю.">Цветкова Т.Ю.</option>
+                    <option value="Чебачева Е.В.">Чебачева Е.В.</option>
+                    <option value="Чекан С.И.">Чекан С.И.</option>
+                    <option value="Челищева Л.Д.">Челищева Л.Д.</option>
+                    <option value="Челдаева П.Н.">Челдаева П.Н.</option>
+                    <option value="Черемонцева И.В.">Черемонцева И.В.</option>
+                    <option value="Шаблаев М.В.">Шаблаев М.В.</option>
+                    <option value="Шавров А.С.">Шавров А.С.</option>
+                    <option value="Шаврова Л.С.">Шаврова Л.С.</option>
+                    <option value="Шацкая Т.Е.">Шацкая Т.Е.</option>
+                    <option value="Швайка О.Г.">Швайка О.Г.</option>
+                    <option value="Шетлер И.Ю.">Шетлер И.Ю.</option>
+                    <option value="Шилова А.А.">Шилова А.А.</option>
+                    <option value="Шудегова Д.В.">Шудегова Д.В.</option>
+                    <option value="Шурухина И.Е.">Шурухина И.Е.</option>
+                    <option value="Щадин А.В.">Щадин А.В.</option>
+                    <option value="Щербак А.В.">Щербак А.В.</option>
+                    <option value="Юзова Ю.А.">Юзова Ю.А.</option>
+                    <option value="Юркевич Н.В.">Юркевич Н.В.</option>
+                    <option value="Яценко А.И.">Яценко А.И.</option>
+                    <option value="Яшкова Н.В.">Яшкова Н.В.</option>
+                </select>
+            </div>
+            
+            <div class="control-group date-controls">
+                <label for="startDate">с:</label>
+                <input type="date" id="startDate">
+            </div>
+            
+            <div class="control-group date-controls">
+                <label for="endDate">по:</label>
+                <input type="date" id="endDate">
+            </div>
+            
+            <div class="control-group">
+                <button id="calculateBtn">Рассчитать</button>
+                <button id="printBtn" class="print-button">Печать</button>
+                <button id="exportAllBtn" class="export-all-button">Отчет по всем преподавателям</button>
+            </div>
+        </div>
+        
+        <div id="columnsControl" class="columns-control no-print hide-in-report" style="display: none;">
+            <div class="columns-header" style="display: flex; justify-content: flex-end; align-items: center; cursor: pointer; margin-bottom: 1px; padding: 0 10px; height: 14px;">
+                <span id="toggleArrow" style="font-size: 18px; transition: transform 0.3s;">▼</span>
+            </div>
+            <div id="checkboxesContainer" style="display: none; max-height: 300px; overflow-y: auto; padding-right: 10px;"></div>
+        </div>
+        
+        <div id="error" class="error no-print hide-in-report" style="display: none;"></div>
+        
+        <!-- Заголовок преподавателя для печати (скрыт на экране) -->
+        <div id="teacherHeader" class="teacher-header"></div>
+        
+        <div id="result">
+            <!-- Здесь будет отображаться таблица с результатами -->
+        </div>
+        
+        <div id="allTeachersReport" style="display: none;">
+            <!-- Здесь будет отображаться отчет по всем преподавателям -->
+        </div>
+    </div>
+
+    <script>
+        // Функция для загрузки XML
+        function loadXMLDoc(filename) {
+            var xhttp = new XMLHttpRequest();
+            const url = filename + '?t=' + new Date().getTime();
+            xhttp.open("GET", url, false);
+            xhttp.overrideMimeType('text/xml');
+            xhttp.send();        
+            return xhttp.responseXML;
+        }
+        
+        // Загрузка XML данных
+        let xmlData;
+        let nagrData = new Map(); // Храним данные о нагрузке
+        
+        try {
+            // Загружаем данные о расписании
+            const xmlDocs = [];
+            let fileIndex = 1;
+            const maxAttempts = 25;
+            let dataCChild;
+            console.log('Начинаем загрузку XML файлов...');
+    
+            for (let i = 10; i <= maxAttempts; i++) {
+                dataCChild = loadXMLDoc(""+i+".xml");           
+                if (!dataCChild || !dataCChild.documentElement) {
+                    break;
+                    throw new Error('Не удалось загрузить XML файл');
+                }
+                xmlDocs.push(dataCChild);
+                console.log('XML загружен успешно');
+            }
+            xmlData = mergeXMLDocuments(xmlDocs);
+            
+            // Загружаем данные о нагрузке из narg.xml
+            console.log('Загружаем данные о нагрузке...');
+            const nagrXML = loadXMLDoc(""+"nagr2.xml");
+            if (nagrXML && nagrXML.documentElement) {
+                parseNagrXML(nagrXML);
+            } else {
+                console.log('Файл narg.xml не найден или пуст');
+            }
+            
+        } catch (error) {
+            const errorDiv = document.getElementById('error');
+            errorDiv.textContent = 'Ошибка загрузки данных: ' + error.message;
+            errorDiv.style.display = 'block';
+        }
+        
+        // Парсинг XML данных о нагрузке
+        function parseNagrXML(xmlDoc) {
+            const nagrNodes = xmlDoc.getElementsByTagName("nagr");
+            
+            for (let i = 0; i < nagrNodes.length; i++) {
+                const node = nagrNodes[i];
+                const group = node.getElementsByTagName("SPGRUP.NAIM")[0]?.textContent;
+                const subject = node.getElementsByTagName("SPPRED.NAIM")[0]?.textContent;
+                const teacher = node.getElementsByTagName("FAMIO")[0]?.textContent;
+                const chsem = node.getElementsByTagName("CHSEM")[0]?.textContent;
+                const idgg = node.getElementsByTagName("IDGG")[0]?.textContent;
+                
+                if (group && subject && teacher && chsem && idgg) {
+                    const key = `${teacher}_${subject}_${group}`;
+                    nagrData.set(key, {
+                        chsem: parseInt(chsem) || 0,
+                        idgg: idgg
+                    });
+                }
+            }
+            console.log(`Загружено ${nagrData.size} записей о нагрузке`);
+        }
+
+        // Функция для объединения XML документов
+        function mergeXMLDocuments(xmlDocs) {
+            if (xmlDocs.length === 0) return null;
+            
+            const firstDoc = xmlDocs[0];
+            const mergedDoc = firstDoc.cloneNode(true);
+            const dataroot = mergedDoc.getElementsByTagName('dataroot')[0];
+            
+            for (let i = 1; i < xmlDocs.length; i++) {
+                const currentDoc = xmlDocs[i];
+                const currentRecords = currentDoc.getElementsByTagName('My');
+                
+                for (let j = 0; j < currentRecords.length; j++) {
+                    const importedRecord = mergedDoc.importNode(currentRecords[j], true);
+                    dataroot.appendChild(importedRecord);
+                }
+            }
+            
+            console.log(`Объединено ${xmlDocs.length} файлов, всего записей: ${dataroot.getElementsByTagName('My').length}`);
+            return mergedDoc;
+        }
+
+        // Парсинг XML данных расписания
+        function parseXML(xmlDoc) {
+            const myNodes = xmlDoc.getElementsByTagName("My");
+            const data = [];
+            
+            for (let i = 0; i < myNodes.length; i++) {
+                const node = myNodes[i];
+                const id = node.getElementsByTagName("ID")[0].textContent;
+                const dat = node.getElementsByTagName("DAT")[0].textContent;
+                const ur = node.getElementsByTagName("UR")[0].textContent;
+                const idgg = node.getElementsByTagName("IDGG")[0].textContent;
+                const famio = node.getElementsByTagName("FAMIO")[0].textContent;
+                const sppredNaim = node.getElementsByTagName("SPPRED.NAIM")[0].textContent;
+                const spgrupNaim = node.getElementsByTagName("SPGRUP.NAIM")[0].textContent;
+                const zam = node.getElementsByTagName("ZAM")[0].textContent;
+                
+                data.push({
+                    id,
+                    dat: new Date(dat),
+                    ur,
+                    idgg,
+                    famio,
+                    sppredNaim,
+                    spgrupNaim,
+                    zam
+                });
+            }
+            
+            return data;
+        }
+
+        // Форматирование даты в формат dd.mm
+        function formatDate(date) {
+            const day = String(date.getDate()).padStart(2, '0');
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            return `${day}.${month}`;
+        }
+
+        // Функция для форматирования номера группы с подгруппой
+        function formatGroupNumber(groupNumber, idgg) {
+            const parts = groupNumber.split('/');
+            if (parts.length === 2) {
+                const mainPart = parts[0];
+                const formattedMain = mainPart.substring(0, 2) + mainPart.substring(4);
+                
+                // Добавляем номер подгруппы, если не 0
+                let subPart = parts[1];
+                if (idgg && idgg !== "0") {
+                    subPart += ` (${idgg})`;
+                }
+                
+                return {
+                    main: formattedMain,
+                    sub: subPart,
+                    original: groupNumber,
+                    sortKey: mainPart + parts[1] + idgg
+                };
+            }
+            return {
+                main: groupNumber,
+                sub: '',
+                original: groupNumber,
+                sortKey: groupNumber
+            };
+        }
+
+        // Функция для сравнения групп для сортировки
+        function compareGroups(a, b) {
+            const groupA = formatGroupNumber(a.group, a.idgg);
+            const groupB = formatGroupNumber(b.group, b.idgg);
+            return groupA.sortKey.localeCompare(groupB.sortKey, undefined, {numeric: true});
+        }
+
+        // Функция сортировки дат в формате "dd.mm"
+        function sortDates(dates) {
+            return dates.sort((a, b) => {
+                const cleanA = a.replace(" конс", "");
+                const cleanB = b.replace(" конс", "");
+                
+                const [dayA, monthA] = cleanA.split('.').map(Number);
+                const [dayB, monthB] = cleanB.split('.').map(Number);
+                
+                if (monthA !== monthB) {
+                    return monthA - monthB;
+                }
+                return dayA - dayB;
+            });
+        }
+        
+        // Глобальные переменные
+        let currentFilteredData = [];
+        let currentSubjectsMap = new Map();
+        let columnVisibility = {};
+        let currentTeacherName = '';
+        
+        // Функция для получения списка всех преподавателей
+        function getAllTeachers() {
+            const teacherSelect = document.getElementById('teacher');
+            const teachers = [];
+            
+            for (let i = 1; i < teacherSelect.options.length; i++) {
+                teachers.push(teacherSelect.options[i].value);
+            }
+            
+            return teachers;
+        }
+        
+        // Функция для сбора статистики по занятиям
+        function getLessonStatistics(data, teacher, startDate, endDate) {
+            const filteredData = data.filter(item => 
+                item.famio === teacher && 
+                item.dat >= startDate && 
+                item.dat <= endDate &&
+                (item.zam === "0" || item.zam === "1" || item.zam === "3")
+            );
+            
+            // Группируем данные по предметам и группам
+            const subjectsMap = new Map();
+            
+            filteredData.forEach(item => {
+                const subject = item.sppredNaim;
+                const group = item.spgrupNaim;
+                
+                if (subject === "ОТМЕНА") {
+                    return;
+                }
+                
+                const key = `${subject}_${group}`;
+                
+                if (!subjectsMap.has(key)) {
+                    // Получаем IDGG из nagr.xml для этой группы
+                    const nagrKey = `${teacher}_${subject}_${group}`;
+                    const nagrInfo = nagrData.get(nagrKey);
+                    const idgg = nagrInfo ? nagrInfo.idgg : "0";
+                    
+                    subjectsMap.set(key, {
+                        subject: subject,
+                        group: group,
+                        idgg: idgg,
+                        planHours: nagrInfo ? nagrInfo.chsem : 0,
+                        factCount: 0,
+                        factHours: 0,
+                        replaceCount: 0,
+                        replaceHours: 0,
+                        cancelCount: 0,
+                        cancelHours: 0,
+                        consultCount: 0,
+                        consultHours: 0
+                    });
+                }
+                
+                const stats = subjectsMap.get(key);
+                
+                // Подсчитываем занятия по статусам в часах (1 пара = 2 часа)
+                if (item.zam === "0") {
+                    stats.factHours += 2; // Проведено - 2 часа
+                    stats.factCount++; // Проведено
+                } else if (item.zam === "1") {
+                    stats.replaceHours += 2; // Замена - 2 часа
+                    stats.replaceCount++; // Замена
+                    stats.factHours += 2; // Замена учитывается в "Всего"
+                    stats.factCount++; // Замена учитывается в "Всего"
+                } else if (item.zam === "2") {
+                    stats.cancelHours += 2; // Отменено - 2 часа
+                    stats.cancelCount++; // Отменено
+                } else if (item.zam === "3") {
+                    stats.consultHours += 2; // Консультация - 2 часа
+                    stats.consultCount++; // Консультация
+                    // КОНСУЛЬТАЦИИ НЕ УЧИТЫВАЮТСЯ В "Всего" (factHours)
+                    // ТОЛЬКО В "Консультации" (consultHours)
+                }
+            });
+            
+            // Преобразуем Map в массив
+            const statistics = Array.from(subjectsMap.values());
+            
+            // Сортируем статистику
+            statistics.sort((a, b) => {
+                // Сначала по предмету
+                if (a.subject !== b.subject) {
+                    return a.subject.localeCompare(b.subject);
+                }
+                // Затем по группе
+                return formatGroupNumber(a.group, a.idgg).sortKey
+                    .localeCompare(formatGroupNumber(b.group, b.idgg).sortKey, undefined, {numeric: true});
+            });
+            
+            return {
+                teacher: teacher,
+                statistics: statistics,
+                totalLessons: filteredData.length
+            };
+        }
+        
+        // Функция для показа элементов управления индивидуальным отчетом
+        function showSingleTeacherControls() {
+            const elements = document.querySelectorAll('.hide-in-report');
+            elements.forEach(element => {
+                element.style.display = '';
+            });
+        }
+        
+        // Функция для скрытия элементов управления индивидуальным отчетом
+        function hideSingleTeacherControls() {
+            const elements = document.querySelectorAll('.hide-in-report');
+            elements.forEach(element => {
+                // Показываем только элементы управления датами
+                if (element.classList.contains('date-controls') || 
+                    element.classList.contains('export-all-button') ||
+                    element.id === 'exportAllBtn') {
+                    element.style.display = '';
+                } else {
+                    element.style.display = 'none';
+                }
+            });
+        }
+        
+        // Функция для генерации отчета по всем преподавателям
+        function generateAllTeachersReport() {
+            const startDate = new Date(document.getElementById('startDate').value);
+            startDate.setHours(0, 0, 0, 0);
+            const endDate = new Date(document.getElementById('endDate').value);
+            endDate.setHours(23, 59, 59, 999);
+            
+            if (!startDate || !endDate) {
+                alert('Пожалуйста, выберите даты начала и окончания');
+                return;
+            }
+            
+            if (startDate > endDate) {
+                alert('Дата начала не может быть позже даты окончания');
+                return;
+            }
+            
+            // Скрываем элементы управления индивидуальным отчетом
+            hideSingleTeacherControls();
+            
+            // Очищаем заголовок преподавателя для общего отчета
+            document.getElementById('teacherHeader').textContent = '';
+            
+            // Показать индикатор загрузки
+            const reportDiv = document.getElementById('allTeachersReport');
+            const resultDiv = document.getElementById('result');
+            reportDiv.style.display = 'block';
+            resultDiv.style.display = 'none';
+            reportDiv.innerHTML = '<div class="loading">Формирование отчета по всем преподавателям...</div>';
+            
+            // Получаем все данные
+            const data = parseXML(xmlData);
+            const teachers = getAllTeachers();
+            
+            // Собираем статистику для всех преподавателей
+            const allReports = [];
+            
+            teachers.forEach(teacher => {
+                const report = getLessonStatistics(data, teacher, startDate, endDate);
+                if (report.statistics.length > 0) {
+                    allReports.push(report);
+                }
+            });
+            
+            // Сортируем отчеты по фамилии преподавателя
+            allReports.sort((a, b) => a.teacher.localeCompare(b.teacher));
+            
+            // Генерируем HTML таблицу
+            let html = '<h2>Отчет по всем преподавателям</h2>';
+            html += '<p>Период: ' + formatDate(startDate) + ' - ' + formatDate(endDate) + '</p>';
+            html += '<table class="report-table">';
+            html += '<thead>';
+            html += '<tr>';
+            html += '<th rowspan="2">Фамилия Имя Отчество</th>';
+            html += '<th rowspan="2">Дисциплины</th>';
+            html += '<th rowspan="2">План (часов)</th>';
+            html += '<th colspan="5">Факт (занятий)</th>';
+            html += '</tr>';
+            html += '<tr>';
+            html += '<th>Всего</th>';
+            html += '<th>Разница</th>';
+            html += '<th>Замены</th>';
+            html += '<th>Отмены</th>';
+            html += '<th>Консультации</th>';
+            html += '</tr>';
+            html += '</thead>';
+            html += '<tbody>';
+            
+            allReports.forEach(report => {
+                let isFirstRow = true;
+                
+                report.statistics.forEach((stat, index) => {
+                    html += '<tr>';
+                    
+                    if (isFirstRow) {
+                        html += `<td rowspan="${report.statistics.length}" class="teacher-name-cell">${report.teacher}</td>`;
+                        isFirstRow = false;
+                    }
+                    
+                    // Форматируем номер группы
+                    const formattedGroup = formatGroupNumber(stat.group, stat.idgg);
+                    const groupDisplay = formattedGroup.sub ? 
+                        `${formattedGroup.main}/${formattedGroup.sub}` : 
+                        formattedGroup.main;
+                    
+                    html += `<td class="subject-cell">${stat.subject} ${groupDisplay}</td>`;
+                    html += `<td class="plan-cell">${stat.planHours}</td>`;
+                    
+                    // Фактические часы (без консультаций)
+                    const totalFactText = `${stat.factHours}`;
+                    html += `<td class="fact-cell">${totalFactText}</td>`;
+                    
+                    // Разница (План - Всего)
+                    const difference = stat.planHours - stat.factHours;
+                    let differenceClass = '';
+                    if (difference > 0) {
+                        differenceClass = 'status-positive';
+                    } else if (difference < 0) {
+                        differenceClass = 'status-negative';
+                    } else {
+                        differenceClass = 'status-neutral';
+                    }
+                    html += `<td class="${differenceClass}">${difference}</td>`;
+                    
+                    html += `<td class="status-1">${stat.replaceHours}</td>`;
+                    html += `<td class="status-2">${stat.cancelHours}</td>`;
+                    html += `<td class="status-3">${stat.consultHours}</td>`;
+                    
+                    html += '</tr>';
+                });
+            });
+            
+            if (allReports.length === 0) {
+                html += '<tr><td colspan="8" style="text-align: center; padding: 20px;">Нет данных за выбранный период</td></tr>';
+            }
+            
+            html += '</tbody>';
+            html += '</table>';
+            
+            // Добавляем кнопки
+            html += '<div class="no-print" style="margin-top: 20px; text-align: center;">';
+            html += '<button id="printReportBtn" class="print-button" style="margin-right: 10px;">Печать отчета</button>';
+            html += '<button id="backToSingleBtn" style="margin-right: 10px;">Вернуться к одному преподавателю</button>';
+            html += '</div>';
+            
+            reportDiv.innerHTML = html;
+            
+            // Добавляем обработчики для новых кнопок
+            document.getElementById('printReportBtn').addEventListener('click', function() {
+                window.print();
+            });
+            
+            document.getElementById('backToSingleBtn').addEventListener('click', function() {
+                // Возвращаемся к индивидуальному отчету
+                reportDiv.style.display = 'none';
+                resultDiv.style.display = 'block';
+                showSingleTeacherControls();
+            });
+        }
+        
+        // Функция для создания чекбоксов управления столбцами
+        function createColumnCheckboxes(subjectsMap) {
+            const container = document.getElementById('checkboxesContainer');
+            const columnsControl = document.getElementById('columnsControl');
+            container.innerHTML = '';
+            
+            // УДАЛЯЕМ СТАРЫЕ ОБРАБОТЧИКИ
+            const columnsHeader = document.querySelector('.columns-header');
+            const toggleArrow = document.getElementById('toggleArrow');
+            
+            // Клонируем элемент без обработчиков
+            const newColumnsHeader = columnsHeader.cloneNode(true);
+            columnsHeader.parentNode.replaceChild(newColumnsHeader, columnsHeader);
+            
+            // Получаем обновленный toggleArrow после замены
+            const newToggleArrow = document.getElementById('toggleArrow');
+            
+            let globalColumnIndex = 0;
+            let allCheckboxes = [];
+            
+            // Добавляем чекбокс "Выбрать все"
+            const selectAllContainer = document.createElement('div');
+            selectAllContainer.className = 'select-all-container';
+            
+            const selectAllCheckbox = document.createElement('input');
+            selectAllCheckbox.type = 'checkbox';
+            selectAllCheckbox.id = 'selectAllCheckbox';
+            selectAllCheckbox.className = 'select-all-checkbox';
+            selectAllCheckbox.checked = true;
+            
+            const selectAllLabel = document.createElement('label');
+            selectAllLabel.htmlFor = 'selectAllCheckbox';
+            selectAllLabel.textContent = 'Выбрать все';
+            
+            selectAllContainer.appendChild(selectAllCheckbox);
+            selectAllContainer.appendChild(selectAllLabel);
+            container.appendChild(selectAllContainer);
+            
+            // Обработчик для чекбокса "Выбрать все"
+            selectAllCheckbox.addEventListener('change', function() {
+                const isChecked = this.checked;
+                allCheckboxes.forEach(checkbox => {
+                    checkbox.checked = isChecked;
+                    const subject = checkbox.dataset.subject;
+                    const group = checkbox.dataset.group;
+                    columnVisibility[`${subject}_${group}`] = isChecked;
+                });
+                renderTableWithVisibleColumns();
+            });
+            
+            subjectsMap.forEach((groupsMap, subject) => {
+                if (subject === "ОТМЕНА") {
+                    return;
+                }
+                
+                const subjectGroup = document.createElement('div');
+                subjectGroup.className = 'subject-checkbox-group';
+                
+                const subjectTitle = document.createElement('div');
+                subjectTitle.className = 'subject-title';
+                subjectTitle.textContent = subject;
+                subjectGroup.appendChild(subjectTitle);
+                
+                const groupsContainer = document.createElement('div');
+                groupsContainer.className = 'groups-container';
+                                
+                groupsMap.forEach((groupData, group) => {
+                    const formattedGroup = formatGroupNumber(group, groupData.idgg);
+                    const displayName = `${formattedGroup.main}/${formattedGroup.sub}`;
+                    
+                    const groupCheckbox = document.createElement('div');
+                    groupCheckbox.className = 'group-checkbox';
+                    
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.id = `col-${globalColumnIndex}`;
+                    checkbox.checked = true;
+                    checkbox.dataset.columnIndex = globalColumnIndex;
+                    checkbox.dataset.subject = subject;
+                    checkbox.dataset.group = group;
+                    
+                    allCheckboxes.push(checkbox);
+                    
+                    checkbox.addEventListener('change', function() {
+                        columnVisibility[`${subject}_${group}`] = this.checked;
+                        
+                        const allChecked = allCheckboxes.every(cb => cb.checked);
+                        const someChecked = allCheckboxes.some(cb => cb.checked);
+                        selectAllCheckbox.checked = allChecked;
+                        selectAllCheckbox.indeterminate = !allChecked && someChecked;
+                        
+                        renderTableWithVisibleColumns();
+                    });
+                    
+                    const label = document.createElement('label');
+                    label.htmlFor = `col-${globalColumnIndex}`;
+                    label.textContent = displayName;
+                    
+                    groupCheckbox.appendChild(checkbox);
+                    groupCheckbox.appendChild(label);
+                    groupsContainer.appendChild(groupCheckbox);
+                    
+                    columnVisibility[`${subject}_${group}`] = true;
+                    globalColumnIndex++;
+                });
+                
+                subjectGroup.appendChild(groupsContainer);
+                container.appendChild(subjectGroup);
+            });
+            
+            columnsControl.style.display = 'block';
+            
+            // Добавляем обработчик для раскрытия/скрытия контейнера
+            newColumnsHeader.addEventListener('click', function() {
+                const checkboxesContainer = document.getElementById('checkboxesContainer');
+                const isHidden = checkboxesContainer.style.display === 'none' || checkboxesContainer.style.display === '';
+                
+                checkboxesContainer.style.display = isHidden ? 'block' : 'none';
+                newToggleArrow.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+            });
+        }
+
+        // Функция для отрисовки таблицы с видимыми столбцами
+        function renderTableWithVisibleColumns() {
+            const resultDiv = document.getElementById('result');
+            const teacherHeader = document.getElementById('teacherHeader');
+            const reportDiv = document.getElementById('allTeachersReport');
+            
+            resultDiv.innerHTML = '';
+            resultDiv.style.display = 'block';
+            reportDiv.style.display = 'none';
+            
+            if (currentTeacherName) {
+                teacherHeader.textContent = `Преподаватель: ${currentTeacherName}`;
+            }
+            
+            if (currentFilteredData.length === 0) {
+                resultDiv.innerHTML = '<div class="no-data">Нет занятий у выбранного преподавателя в указанный период</div>';
+                return;
+            }
+            
+            const visibleSubjectsMap = new Map();
+            
+            currentSubjectsMap.forEach((groupsMap, subject) => {
+                if (subject === "ОТМЕНА") {
+                    return;
+                }
+                
+                const visibleGroupsMap = new Map();
+                
+                groupsMap.forEach((groupData, group) => {
+                    if (columnVisibility[`${subject}_${group}`]) {
+                        visibleGroupsMap.set(group, groupData);
+                    }
+                });
+                
+                if (visibleGroupsMap.size > 0) {
+                    visibleSubjectsMap.set(subject, visibleGroupsMap);
+                }
+            });
+            
+            if (visibleSubjectsMap.size === 0) {
+                resultDiv.innerHTML = '<div class="no-data">Нет выбранных столбцов для отображения</div>';
+                return;
+            }
+            
+            const table = document.createElement('table');
+            table.className = 'schedule-table';
+            
+            const thead = document.createElement('thead');
+            
+            // Строка с порядковым номером
+            const numberRow = document.createElement('tr');
+            const numberHeader = document.createElement('th');
+            numberHeader.textContent = '№';
+            numberHeader.className = 'subject-header';
+            numberHeader.rowSpan = 4;
+            numberHeader.style.backgroundColor = '#003d2c';
+            numberRow.appendChild(numberHeader);
+            
+            // Первая строка заголовка - названия предметов
+            const subjectRow = document.createElement('tr');
+            
+            // Вторая строка заголовка - номера групп
+            const groupRow = document.createElement('tr');
+            
+            // Третья строка заголовка - количество занятий/часов
+            const hoursRow = document.createElement('tr');
+            
+            visibleSubjectsMap.forEach((groupsMap, subject) => {
+                const subjectHeader = document.createElement('th');
+                subjectHeader.textContent = subject;
+                subjectHeader.className = 'subject-header';
+                subjectHeader.colSpan = groupsMap.size;
+                subjectRow.appendChild(subjectHeader);
+                
+                groupsMap.forEach((groupData, group) => {
+                    const formattedGroup = formatGroupNumber(group, groupData.idgg);
+                    
+                    // Заголовок группы
+                    const groupHeader = document.createElement('th');
+                    groupHeader.className = 'group-header';
+                    
+                    const mainSpan = document.createElement('span');
+                    mainSpan.className = 'group-main';
+                    mainSpan.textContent = formattedGroup.main;
+                    
+                    const subSpan = document.createElement('span');
+                    subSpan.className = 'group-sub';
+                    subSpan.textContent = formattedGroup.sub;
+                    
+                    groupHeader.appendChild(mainSpan);
+                    groupHeader.appendChild(subSpan);
+                    groupRow.appendChild(groupHeader);
+                    
+                    // Заголовок часов с информацией из CHSEM
+                    const hoursHeader = document.createElement('th');
+                    hoursHeader.className = 'hours-header';
+                    
+                    // Получаем общее количество часов из nagr.xml
+                    const key = `${currentTeacherName}_${subject}_${group}`;
+                    const nagrInfo = nagrData.get(key);
+                    const totalHoursFromNagr = nagrInfo ? nagrInfo.chsem : 0;
+                    
+                    const lessonCount = groupData.dates.length;
+                    
+                    // Подсчитываем сколько из дат являются консультациями
+                    const consultationDates = groupData.dates.filter(date => date.includes(' конс'));
+                    const consultationCount = consultationDates.length;
+                    const regularLessonCount = lessonCount - consultationCount;
+                    
+                    // Подсчитываем часы
+                    const regularHours = regularLessonCount * 2;
+                    const consultationHours = consultationCount * 2;
+                    const totalHours = regularHours + consultationHours;
+                    
+                    if (totalHoursFromNagr > 0) {
+                        const hoursText = document.createElement('div');
+                        
+                        if (consultationHours > 0) {
+                            // Если есть консультации, показываем в формате "X из Y + Z конс"
+                            hoursText.textContent = `${regularHours} из ${totalHoursFromNagr} + ${consultationHours} конс`;
+                        } else {
+                            // Если консультаций нет, показываем обычный формат
+                            hoursText.textContent = `${regularHours} из ${totalHoursFromNagr}`;
+                        }
+                        
+                        hoursHeader.appendChild(hoursText);
+                    } else {
+                        if (consultationHours > 0) {
+                            hoursHeader.textContent = `${regularHours} + ${consultationHours} конс`;
+                        } else {
+                            hoursHeader.textContent = `${regularHours}`;
+                        }
+                    }
+                    
+                    hoursRow.appendChild(hoursHeader);
+                });
+            });
+            
+            thead.appendChild(numberRow);
+            thead.appendChild(subjectRow);
+            thead.appendChild(groupRow);
+            thead.appendChild(hoursRow);
+            table.appendChild(thead);
+            
+            const tbody = document.createElement('tbody');
+            
+            let maxLessons = 0;
+            visibleSubjectsMap.forEach((groupsMap) => {
+                groupsMap.forEach((groupData) => {
+                    if (groupData.dates.length > maxLessons) {
+                        maxLessons = groupData.dates.length;
+                    }
+                });
+            });
+            
+            for (let i = 0; i < maxLessons; i++) {
+                const row = document.createElement('tr');
+                
+                const numberCell = document.createElement('td');
+                numberCell.className = 'date-cell';
+                numberCell.textContent = i + 1;
+                numberCell.style.fontWeight = 'bold';
+                numberCell.style.backgroundColor = '#f5f5f5';
+                row.appendChild(numberCell);
+                
+                visibleSubjectsMap.forEach((groupsMap) => {
+                    groupsMap.forEach((groupData) => {
+                        const cell = document.createElement('td');
+                        cell.className = 'date-cell';
+                        
+                        if (i < groupData.dates.length) {
+                            cell.textContent = groupData.dates[i];
+                        }
+                        
+                        row.appendChild(cell);
+                    });
+                });
+                
+                tbody.appendChild(row);
+            }
+            
+            table.appendChild(tbody);
+            resultDiv.appendChild(table);
+        }
+
+        // Инициализация страницы
+        function initializePage() {
+            if (!xmlData) return;
+
+            const data = parseXML(xmlData);
+            
+            const today = new Date();
+            const startDateInput = document.getElementById('startDate');
+            const endDateInput = document.getElementById('endDate');
+            
+            const startDate = new Date(2026, 0, 2);
+            startDateInput.value = startDate.toISOString().split('T')[0];
+            
+            const nextWeek = new Date(today);
+            nextWeek.setDate(today.getDate() + 7);
+            endDateInput.valueAsDate = today;
+            
+            document.getElementById('calculateBtn').addEventListener('click', function() {
+                calculateSchedule(data);
+            });
+            
+            document.getElementById('printBtn').addEventListener('click', function() {
+                window.print();
+            });
+            
+            document.getElementById('exportAllBtn').addEventListener('click', generateAllTeachersReport);
+        }
+
+        // Расчет расписания
+        function calculateSchedule(data) {
+            const teacher = document.getElementById('teacher').value;
+            const startDate = new Date(document.getElementById('startDate').value);
+            startDate.setHours(0, 0, 0, 0);
+            const endDate = new Date(document.getElementById('endDate').value);
+            endDate.setHours(23, 59, 59, 999);
+            const errorDiv = document.getElementById('error');
+            const resultDiv = document.getElementById('result');
+            const reportDiv = document.getElementById('allTeachersReport');
+            
+            currentTeacherName = teacher;
+            
+            errorDiv.textContent = '';
+            errorDiv.style.display = 'none';
+            resultDiv.innerHTML = '';
+            resultDiv.style.display = 'block';
+            reportDiv.style.display = 'none';
+            columnVisibility = {};
+            
+            if (!teacher) {
+                errorDiv.textContent = 'Пожалуйста, выберите преподавателя';
+                errorDiv.style.display = 'block';
+                return;
+            }
+            
+            if (!startDate || !endDate) {
+                errorDiv.textContent = 'Пожалуйста, выберите даты начала и окончания';
+                errorDiv.style.display = 'block';
+                return;
+            }
+            
+            if (startDate > endDate) {
+                errorDiv.textContent = 'Дата начала не может быть позже даты окончания';
+                errorDiv.style.display = 'block';
+                return;
+            }
+            
+            // Устанавливаем заголовок преподавателя для индивидуального отчета
+            const teacherHeader = document.getElementById('teacherHeader');
+            teacherHeader.textContent = `Преподаватель: ${teacher}`;
+            
+            currentFilteredData = data.filter(item => 
+                item.famio === teacher && 
+                item.dat >= startDate && 
+                item.dat <= endDate &&
+                (item.zam === "0" || item.zam === "1" || item.zam === "3")
+            );
+            
+            if (currentFilteredData.length === 0) {
+                resultDiv.innerHTML = '<div class="no-data">Нет занятий у выбранного преподавателя в указанный период</div>';
+                document.getElementById('columnsControl').style.display = 'none';
+                return;
+            }
+            
+            currentSubjectsMap = new Map();
+
+            currentFilteredData.forEach(item => {
+                const subject = item.sppredNaim;
+                const group = item.spgrupNaim;
+
+                if (subject === "ОТМЕНА") {
+                    return;
+                }
+                
+                if (!currentSubjectsMap.has(subject)) {
+                    currentSubjectsMap.set(subject, new Map());
+                }
+                
+                const groupsMap = currentSubjectsMap.get(subject);
+                if (!groupsMap.has(group)) {
+                    // Получаем IDGG из nagr.xml для этой группы
+                    const key = `${teacher}_${subject}_${group}`;
+                    const nagrInfo = nagrData.get(key);
+                    const idgg = nagrInfo ? nagrInfo.idgg : "0";
+                    
+                    groupsMap.set(group, {
+                        dates: [],
+                        idgg: idgg
+                    });
+                }
+                
+                let dateStr = formatDate(item.dat);
+                if (item.zam === "3") {
+                    dateStr += " конс";
+                }
+                
+                groupsMap.get(group).dates.push(dateStr);
+            });
+            
+            // СОРТИРОВКА: преобразуем Map в массив, сортируем, создаем новый Map
+            const sortedSubjectsMap = new Map();
+            
+            // Сортируем предметы
+            const sortedSubjects = Array.from(currentSubjectsMap.keys()).sort();
+            
+            sortedSubjects.forEach(subject => {
+                const groupsMap = currentSubjectsMap.get(subject);
+                
+                // Создаем массив групп с данными для сортировки
+                const groupsArray = Array.from(groupsMap.entries()).map(([group, groupData]) => ({
+                    group,
+                    idgg: groupData.idgg,
+                    dates: groupData.dates,
+                    sortKey: formatGroupNumber(group, groupData.idgg).sortKey
+                }));
+                
+                // Сортируем группы
+                groupsArray.sort((a, b) => a.sortKey.localeCompare(b.sortKey, undefined, {numeric: true}));
+                
+                // Создаем новый отсортированный Map
+                const sortedGroupsMap = new Map();
+                
+                groupsArray.forEach(groupItem => {
+                    // Сортируем даты
+                    const sortedDates = sortDates(groupItem.dates);
+                    sortedGroupsMap.set(groupItem.group, {
+                        dates: sortedDates,
+                        idgg: groupItem.idgg
+                    });
+                });
+                
+                sortedSubjectsMap.set(subject, sortedGroupsMap);
+            });
+            
+            currentSubjectsMap = sortedSubjectsMap;
+            
+            createColumnCheckboxes(currentSubjectsMap);
+            renderTableWithVisibleColumns();
+        }
+
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', initializePage);
+    </script>
+</body>
+</html>
